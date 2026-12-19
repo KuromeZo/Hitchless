@@ -67,6 +67,9 @@ Every fix can be turned on or off in the config. You can use your mod manager's 
 - Works with MemoryLeakFix and other performance mods; they fix different things.
 - The log lists every fix that was installed and verified. Search for `Hitchless` in `LogOutput.log`.
 
+## AI disclosure
+This mod was made with the help of generative AI (Claude by Anthropic). Most of the code, the icon and this README were written with AI assistance. Every fix was tested and measured in game by me, and each one checks its own result at runtime and turns itself off if anything differs from the original.
+
 ## Feedback and source
 Source code, issues and suggestions: see the GitHub link on this page. If a fix logs "differed" or "left as is", or anything looks wrong, please open an issue and attach your `LogOutput.log`.
 
