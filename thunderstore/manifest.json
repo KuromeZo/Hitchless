@@ -1,0 +1,9 @@
+{
+  "name": "PerfTweaks",
+  "version_number": "0.12.0",
+  "website_url": "",
+  "description": "Client-side performance mod for modded GTFO: fewer freezes from garbage collection, keeps the game on Intel P-cores, fixes laggy patterns in popular mods. Every fix verifies itself at runtime.",
+  "dependencies": [
+    "BepInEx-BepInExPack_GTFO-3.2.1"
+  ]
+}

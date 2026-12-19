@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>Hitchless</AssemblyName>
+    <RootNamespace>PerfTweaks</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Version>0.12.0</Version>
+    <!-- BepInEx folder of any GTFO r2modman/Thunderstore profile (only used for compile-time references) -->
+    <BepInExDir Condition="'$(BepInExDir)' == ''">$(APPDATA)\Thunderstore Mod Manager\DataFolder\GTFO\profiles\sanctum\BepInEx</BepInExDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(BepInExDir)/core/BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/BepInEx.Unity.Common.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/0Harmony.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/Mono.Cecil.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/MonoMod.Utils.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/MonoMod.RuntimeDetour.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/SemanticVersioning.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/Il2CppSystem.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/Modules-ASM.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/SNet_ASM.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/interop/UnityEngine.IMGUIModule.dll" Private="false" />
+  </ItemGroup>
+</Project>
