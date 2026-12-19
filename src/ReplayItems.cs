@@ -1,4 +1,3 @@
-#if MODFIXES
 using System;
 using System.Diagnostics;
 using System.Reflection;
@@ -123,5 +122,3 @@ namespace PerfTweaks
         }
     }
 }
-
-#endif

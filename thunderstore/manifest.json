@@ -1,8 +1,8 @@
 {
   "name": "Hitchless",
-  "version_number": "0.13.0",
+  "version_number": "0.12.0",
   "website_url": "https://github.com/KuromeZo/Hitchless",
-  "description": "BETA. Client-side anti-stutter for modded GTFO: removes most garbage-collector freezes caused by mod calls into the game, keeps the game on Intel P-cores. Every fix self-checks and turns itself off if anything differs.",
+  "description": "BETA. Client-side anti-stutter for modded GTFO: removes most garbage-collector freezes caused by mods, keeps the game on Intel P-cores, fixes lag spots in popular mods. Every fix self-checks and turns itself off if anything differs.",
   "dependencies": [
     "BepInEx-BepInExPack_GTFO-3.2.1"
   ]

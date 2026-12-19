@@ -1,4 +1,3 @@
-#if MODFIXES
 using System;
 using System.Reflection;
 using HarmonyLib;
@@ -60,5 +59,3 @@ namespace PerfTweaks
         }
     }
 }
-
-#endif
