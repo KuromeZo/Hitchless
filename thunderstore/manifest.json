@@ -1,8 +1,8 @@
 {
-  "name": "PerfTweaks",
+  "name": "Hitchless",
   "version_number": "0.12.0",
-  "website_url": "",
-  "description": "Client-side performance mod for modded GTFO: fewer freezes from garbage collection, keeps the game on Intel P-cores, fixes laggy patterns in popular mods. Every fix verifies itself at runtime.",
+  "website_url": "https://github.com/KuromeZo/Hitchless",
+  "description": "BETA. Client-side anti-stutter for modded GTFO: removes most garbage-collector freezes caused by mods, keeps the game on Intel P-cores, fixes lag spots in popular mods. Every fix self-checks and turns itself off if anything differs.",
   "dependencies": [
     "BepInEx-BepInExPack_GTFO-3.2.1"
   ]
