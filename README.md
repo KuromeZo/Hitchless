@@ -1,8 +1,8 @@
 # Hitchless
 
-> **BETA.** Tested on one PC (i5-14400F, RTX 4070 SUPER) with large modpacks (Nadir, Sanctum). It should work anywhere, but it has not been tested with every mod. If something breaks, **turn Hitchless off first** (disable it in your mod manager). If the problem goes away, report it here, not to the other mod's author. Please attach your `BepInEx/LogOutput.log`.
+> **BETA.** Tested on one PC (i5-14400F, RTX 4070 SUPER) with large modpacks (Nadir, Sanctum). It should work anywhere, but it has not been tested with every setup. If something breaks, **turn Hitchless off first** (disable it in your mod manager). If the problem goes away, report it on GitHub, not to other mod authors. Please attach your `BepInEx/LogOutput.log`.
 >
-> Hitchless is a fan-made mod. It is not affiliated with 10 Chambers or with the authors of the mods it fixes.
+> Hitchless is a fan-made mod. It is not affiliated with 10 Chambers. It does not patch any other mod.
 
 **Client-side anti-stutter mod for modded GTFO.** It removes most of the short freezes ("hitches") that heavy modpacks cause, even on strong PCs. It does not change gameplay, weapons, enemies or the network protocol. Only you need it, and it works in any lobby, as host or client, with any modpack.
 
@@ -12,9 +12,8 @@ GTFO is a Unity IL2CPP game. Mods are written in C# and talk to the game through
 
 - A big modpack creates **thousands of these garbage objects every frame**.
 - From time to time the **garbage collector** has to clean all of it up. While it runs, the game freezes for 20–40 ms. That is the "micro-stutter" you feel, even at a high average FPS.
-- Some mods also have specific slow spots, such as a 90 ms debug dump or waiting for the disk on the main thread.
 
-Hitchless removes most of that garbage at the source and fixes the slow spots it knows about.
+Hitchless removes most of that garbage at the source, in the game/interop layer that every mod uses, without changing any mod.
 
 ## Results
 
@@ -28,6 +27,8 @@ These were measured on a host in a heavy modpack, at 2560x1440 with ~100 enemies
 | Frames longer than 33 ms (2 min of play) | ~19 | 2–6 |
 | Average FPS | 84 | 95–107 |
 
+(Measured with earlier builds that also included a few fixes for specific mods, which were removed in 0.13.0. The general fixes give most of the gain.)
+
 Your numbers will differ. Packs with more scripted mods gain the most.
 
 ## What it does
@@ -36,7 +37,6 @@ Every fix can be turned on or off in the config. You can use your mod manager's 
 
 ### Safety first
 - Every replacement is **compared with the original result** on its first calls, bit for bit, 300–3000 calls per fix. It takes over only if every call matched. If any call differs, that fix **switches itself off** for the session and writes a warning to the log.
-- Fixes for specific mods only apply if that mod is installed, and only if its code looks as expected.
 - If another mod already patches the same method in an incompatible way, Hitchless leaves that method alone.
 
 ### CPU
@@ -53,16 +53,6 @@ Every fix can be turned on or off in the config. You can use your mod manager's 
 | `ReuseWrappers` | When a mod reads the same game object again (enemy, transform...), it gets the same C# object instead of a new one. |
 | `ReuseWrappersInPatchedMethods` | Every game method that any mod patches used to wrap its arguments in new objects on every call. Those objects are now reused. |
 
-### Fixes for specific mods
-| Setting | Mod | What it does |
-|---|---|---|
-| `ReplayWritesDontBlock` | GTFOReplay | The game no longer waits for the previous replay write to finish. Writes are queued in order in the background. This helps a lot when the disk is busy, for example while recording video. |
-| `ReplayItemCheckRewrite` | GTFOReplay | Checks items for changes with 1 state read instead of 5–8. |
-| `ReplayProjectileErrorFix` | GTFOReplay | Stops hundreds of errors per fight about projectiles it never recorded. |
-| `EmpIdleLights` | EOSExt.EMP | Pauses a light's EMP controller while no EMP is near it. A level can have hundreds of them, and each one ran every frame. |
-| `WarrenNestDespawnDumpOff` | Warren.WorldEventAnimControl | Skips a debug dump on hive-nest despawn that froze the game for ~90 ms. |
-| (always on) | MTFO | Rewrites its per-frame bioscan check so it no longer creates garbage. |
-
 ### Other
 - **IdleMicWhenVoiceChatDisabled** (on): if in-game voice chat is set to *Disabled*, the voice-chat microphone pipeline stops running every frame. It also stops restarting after each long frame, and every restart was a 20–55 ms hitch.
 - **HUD RenderEveryNFrames** (1 = normal): set it to 2 to redraw the HUD every second frame, which saves ~1 ms per frame at 1440p. Most people can't see the difference.
@@ -74,7 +64,7 @@ Every fix can be turned on or off in the config. You can use your mod manager's 
 
 ## Compatibility
 - GTFO with BepInEx 6 (BepInExPack_GTFO). Client-side only.
-- Works with or without GTFOReplay, EOSExt, Warren, MTFO and the other mods mentioned above.
+- Works with MemoryLeakFix and other performance mods; they fix different things.
 - The log lists every fix that was installed and verified. Search for `Hitchless` in `LogOutput.log`.
 
 ## Feedback and source
@@ -89,6 +79,8 @@ dotnet build -c Release -p:BepInExDir="<path to profile>/BepInEx"
 ```
 
 The output is `Hitchless.dll`. `tools/gen_mathfix.py` regenerates `MathFix.Generated.cs`.
+
+Code inside `#if MODFIXES` is the author's personal experiments with other mods. It is not part of the released build and is kept only as notes for those mods' authors.
 
 ## License
 MIT

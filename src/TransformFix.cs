@@ -40,6 +40,7 @@ namespace PerfTweaks
             catch (Exception e) { Plugin.L.LogWarning("Transform fix not installed: " + e.Message); }
         }
 
+#if MODFIXES
         /// <summary>Called after all plugins loaded: MTFO bioscan prefix.</summary>
         public static void InstallMtfo()
         {
@@ -58,6 +59,7 @@ namespace PerfTweaks
             catch (Exception e) { Plugin.L.LogWarning("MTFO bioscan fix not installed: " + e.Message); }
         }
 
+#endif
         static bool Alive(UnityEngine.Object o)
         {
             try { return !ReferenceEquals(o, null) && o.m_CachedPtr != IntPtr.Zero; } catch { return false; }
@@ -106,6 +108,7 @@ namespace PerfTweaks
             if (++_vRot >= VerifyCalls) { _okRot = true; Plugin.L.LogInfo("Transform.rotation: verified, now read without boxing."); }
         }
 
+#if MODFIXES
         // MTFO: skip bioscan Update when the scan was parked far away (x, y, z all > 9000).
         static bool BioRun(Component c, out bool run)
         {
@@ -130,5 +133,6 @@ namespace PerfTweaks
             if (run != __result) { _badBio = true; Plugin.L.LogWarning("MTFO bioscan fix disagreed: off."); return; }
             if (++_vBio >= 500) { _okBio = true; Plugin.L.LogInfo("MTFO bioscan check: verified, now without wrappers."); }
         }
+#endif
     }
 }

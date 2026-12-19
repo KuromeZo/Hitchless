@@ -1,3 +1,4 @@
+#if MODFIXES
 using System;
 using System.Reflection;
 using HarmonyLib;
@@ -28,3 +29,5 @@ namespace PerfTweaks
         static bool Skip() => false;
     }
 }
+
+#endif

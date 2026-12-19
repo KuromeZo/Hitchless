@@ -1,3 +1,4 @@
+#if MODFIXES
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -150,3 +151,5 @@ namespace PerfTweaks
         }
     }
 }
+
+#endif
