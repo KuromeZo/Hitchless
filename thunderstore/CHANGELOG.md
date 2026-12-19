@@ -1,3 +1,6 @@
+## 0.13.0
+- Removed all fixes that patched other mods (GTFOReplay, EOSExt EMP, MTFO, Warren). Hitchless now only changes the game/interop layer.
+
 ## 0.12.0 (first public beta)
 - Renamed from PerfTweaks to Hitchless.
 - Reuse interop wrappers in the trampolines of mod-patched game methods.

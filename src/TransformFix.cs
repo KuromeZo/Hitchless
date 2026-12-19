@@ -11,7 +11,6 @@ namespace PerfTweaks
     /// on the game heap (garbage on every read). Unity itself implements them as native "_Injected" calls that write into a
     /// caller's struct; calling those directly gives the same value with no garbage. Destroyed objects still go to the original
     /// (so mods get the usual exception). Verified against the original at runtime first.
-    /// Also: MTFO's bioscan "FixNullRefSpam" prefix runs for every bioscan every frame and builds 2-6 wrappers each time
     /// (gameObject, transform per axis). Same check here with no wrappers.
     /// </summary>
     internal static unsafe class TransformFix
@@ -20,8 +19,8 @@ namespace PerfTweaks
         static delegate* unmanaged<IntPtr, Vector3*, void> _getPos;
         static delegate* unmanaged<IntPtr, Quaternion*, void> _getRot;
         static delegate* unmanaged<IntPtr, IntPtr> _getTransform;
-        static int _vPos, _vRot, _vBio;
-        static bool _okPos, _okRot, _okBio, _badPos, _badRot, _badBio;
+        static int _vPos, _vRot;
+        static bool _okPos, _okRot, _badPos, _badRot;
 
         public static void Install()
         {
@@ -38,24 +37,6 @@ namespace PerfTweaks
                 Plugin.L.LogInfo($"Transform position/rotation reads without boxing: {(_getPos != null ? "pos " : "")}{(_getRot != null ? "rot" : "")} (verifying first).");
             }
             catch (Exception e) { Plugin.L.LogWarning("Transform fix not installed: " + e.Message); }
-        }
-
-        /// <summary>Called after all plugins loaded: MTFO bioscan prefix.</summary>
-        public static void InstallMtfo()
-        {
-            if (!Plugin.TransformNoBox.Value || _getTransform == null || _getPos == null) return;
-            var t = AccessTools.TypeByName("MTFO.CustomCP.Patches.FixNullRefSpam");
-            if (t == null) return;
-            try
-            {
-                var m = AccessTools.Method(t, "Prefix");
-                if (m == null || m.ReturnType != typeof(bool) || m.GetParameters().Length != 1) throw new Exception("MTFO FixNullRefSpam changed");
-                const BindingFlags S = BindingFlags.Static | BindingFlags.NonPublic;
-                Plugin.H.Patch(m, prefix: new HarmonyMethod(typeof(TransformFix).GetMethod(nameof(BioPre), S)),
-                    postfix: new HarmonyMethod(typeof(TransformFix).GetMethod(nameof(BioPost), S)));
-                Plugin.L.LogInfo("MTFO bioscan check rewritten without wrappers (verifying first).");
-            }
-            catch (Exception e) { Plugin.L.LogWarning("MTFO bioscan fix not installed: " + e.Message); }
         }
 
         static bool Alive(UnityEngine.Object o)
@@ -106,29 +87,5 @@ namespace PerfTweaks
             if (++_vRot >= VerifyCalls) { _okRot = true; Plugin.L.LogInfo("Transform.rotation: verified, now read without boxing."); }
         }
 
-        // MTFO: skip bioscan Update when the scan was parked far away (x, y, z all > 9000).
-        static bool BioRun(Component c, out bool run)
-        {
-            run = true;
-            if (!Alive(c)) return false;
-            IntPtr tr = _getTransform(c.Pointer);
-            if (tr == IntPtr.Zero) return false;
-            Vector3 p; _getPos(tr, &p);
-            run = !(p.x > 9000f && p.y > 9000f && p.z > 9000f);
-            return true;
-        }
-
-        static bool BioPre(Component __0, ref bool __result)
-        {
-            if (!_okBio) return true;
-            if (!BioRun(__0, out var run)) return true;
-            __result = run; return false;
-        }
-        static void BioPost(Component __0, bool __result)
-        {
-            if (_okBio || _badBio || !BioRun(__0, out var run)) return;
-            if (run != __result) { _badBio = true; Plugin.L.LogWarning("MTFO bioscan fix disagreed: off."); return; }
-            if (++_vBio >= 500) { _okBio = true; Plugin.L.LogInfo("MTFO bioscan check: verified, now without wrappers."); }
-        }
     }
 }
