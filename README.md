@@ -80,7 +80,6 @@ dotnet build -c Release -p:BepInExDir="<path to profile>/BepInEx"
 
 The output is `Hitchless.dll`. `tools/gen_mathfix.py` regenerates `MathFix.Generated.cs`.
 
-Code inside `#if MODFIXES` is the author's personal experiments with other mods. It is not part of the released build and is kept only as notes for those mods' authors.
 
 ## License
 MIT

@@ -17,11 +17,7 @@ namespace PerfTweaks
     {
         public const string GUID = "KuromeZo.PerfTweaks";
         public const string Version = "0.13.0";
-#if MODFIXES
-        const string Edition = " (personal build with fixes for other mods)";
-#else
         const string Edition = "";
-#endif
         internal static ManualLogSource L;
         internal static Harmony H;
 
@@ -35,7 +31,7 @@ namespace PerfTweaks
         internal static ConfigEntry<KeyCode> GcKey;
         internal static ConfigEntry<bool> ShowToggleMessages;
         internal static ConfigEntry<bool> PreferPCores, MathNoBox, TrampolineReuseOn;
-        internal static ConfigEntry<bool> StateNoBox, FastNullChecks, ReplayItemsFix, NetSustainedLowLatency, EmpIdleLights, ClockNoBox, TransformNoBox, WrapperReuseOn, ReplayProjectileFix, WarrenDebugOff, ReplayAsyncWrite;
+        internal static ConfigEntry<bool> StateNoBox, FastNullChecks, NetSustainedLowLatency, ClockNoBox, TransformNoBox, WrapperReuseOn;
         internal static ConfigEntry<string> WrapperReuseTypes;
         internal static ConfigEntry<int> NetBatchMB;
 
@@ -60,10 +56,6 @@ namespace PerfTweaks
                 "Mods that read network replicator State get it straight from the field instead of through a boxing il2cpp call. Removes game-heap garbage, so the game GC pauses come less often. Verified per type at runtime.");
             FastNullChecks = Config.Bind("GC", "FastUnityNullChecks", true,
                 "Answer mods' Unity null checks (obj == null, obj != null, if (obj)) from the object's native pointer instead of a boxing il2cpp call. Removes a lot of game-heap garbage. Verified at runtime.");
-#if MODFIXES
-            ReplayItemsFix = Config.Bind("GC", "ReplayItemCheckRewrite", true,
-                "GTFOReplay: check map items for changes with one state read instead of 5-8 (each read is game-heap garbage). Same result; verified at runtime.");
-#endif
             ClockNoBox = Config.Bind("GC", "ClockReadsWithoutBoxing", true,
                 "Mods' reads of the game clock (Clock.Time/Tick/TimeDouble, hundreds per frame) come straight from its field instead of through a boxing il2cpp call. Removes game-heap garbage. Verified at runtime.");
             TransformNoBox = Config.Bind("GC", "TransformReadsWithoutBoxing", true,
@@ -72,26 +64,10 @@ namespace PerfTweaks
                 "When a mod reads a game object reference it read before (enemy.Locomotion, transform, ...), hand back the same wrapper instead of making a new one. Wrappers are what make the mods' .NET GC run every 1-2 s. Same object guaranteed (raw pointer compared); verified at runtime.");
             WrapperReuseTypes = Config.Bind("GC", "ReuseWrapperTypes", "Enemies.EnemyAgent,Enemies.EnemyAI,Enemies.EnemyLocomotion,Enemies.Dam_EnemyDamageBase,AgentTarget,Player.PlayerAgent,Enemies.PouncerBehaviour",
                 "Game types whose reference fields get wrapper reuse (their game base classes are included).");
-#if MODFIXES
-            ReplayProjectileFix = Config.Bind("Mods", "ReplayProjectileErrorFix", true,
-                "GTFOReplay: don't look up enemy projectiles it never recorded (each lookup throws and logs an error with a stack trace; hundreds per fight).");
-#endif
-#if MODFIXES
-            WarrenDebugOff = Config.Bind("Mods", "WarrenNestDespawnDumpOff", true,
-                "Warren.WorldEventAnimControl: skip the debug log with a native stack dump on every hive-nest mob despawn (the first one freezes the game ~90 ms).");
-#endif
-#if MODFIXES
-            ReplayAsyncWrite = Config.Bind("Mods", "ReplayWritesDontBlock", true,
-                "GTFOReplay: don't make the game wait for the previous replay disk write before each tick; queue writes in order in the background instead (a busy disk no longer freezes the game).");
-#endif
             MathNoBox = Config.Bind("GC", "MathWithoutBoxing", true,
                 "Mods' Unity math (Vector3/Vector2/Quaternion operators, Dot, magnitude, normalized, Lerp, Mathf.Clamp/Min/Max/Lerp/..., transform.forward/right/up) computed in C# instead of through a boxing il2cpp call. Every such call by a mod was game-heap garbage, so the game GC (a ~30 ms freeze) comes less often. Each method verified bit for bit at runtime.");
             TrampolineReuseOn = Config.Bind("GC", "ReuseWrappersInPatchedMethods", true,
                 "When the game calls a method that any mod Harmony-patched, Il2CppInterop makes a new wrapper for the object and each argument on every call (hundreds per frame for per-object Updates). Reuse one wrapper per native object instead (same object guaranteed; main thread only).");
-#if MODFIXES
-            EmpIdleLights = Config.Bind("GC", "EmpIdleLights", true,
-                "EOSExt.EMP: switch off a map light's EMP controller while no EMP is near it (hundreds of them run every frame and each makes game-heap garbage). It switches back on the moment an EMP reaches the light.");
-#endif
             PreferPCores = Config.Bind("CPU", "PreferPerformanceCores", true,
                 "Hybrid Intel CPUs (12th gen and newer, P-cores + E-cores): run the game on the performance cores only, like Task Manager -> Set affinity. Stops Windows from moving the game's main thread to a slow E-core (sudden FPS drops). Does nothing on other CPUs.");
             ShowToggleMessages = Config.Bind("General", "ShowToggleMessages", true, "Show a short on-screen message when a test key is pressed.");
@@ -110,9 +86,6 @@ namespace PerfTweaks
             NetGc.Init();
             BepInEx.Unity.IL2CPP.IL2CPPChainloader.Instance.Finished += () =>
             {
-#if MODFIXES
-                ReplayItems.Install(); EmpIdle.Install(); TransformFix.InstallMtfo(); ReplayProjectiles.Install(); WarrenDebug.Install(); ReplayWriter.Install();
-#endif
                 TrampolineReuse.Refresh();
             };
             ClassInjector.RegisterTypeInIl2Cpp<TweaksBehaviour>();
@@ -294,9 +267,6 @@ namespace PerfTweaks
                 Plugin.L.LogMessage($".NET GC batching {(NetGc.BatchMB > 0 ? NetGc.BatchMB + " MB" : "off")} (key)");
             }
             NetGc.Tick();
-#if MODFIXES
-            EmpIdle.Tick();
-#endif
             WrapperReuse.Tick();
             TrampolineReuse.Tick();
         }
